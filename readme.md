@@ -15,3 +15,7 @@ The disk file CONTRA is an SBF file you can play as a test without internet.
 **Building**
 
 You'll need a copy of AppleCommander in tools/ac (16.0?). Meant to build under Debian.
+
+**Attribution**
+
+Although I wrote the VGMComp2 toolchain, Claude AI ported the player and wrote the wrapper.
