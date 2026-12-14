@@ -14,6 +14,7 @@
 
         .export sbf_start, sbf_loop, sbf_stop, songnum, layout
         .export _sbf_start, _sbf_loop, _songnum, _layout
+        .export vplo, vphi, vvol, vnlo, vnhi, vnwht
         .import mb_wr1, mb_wr2
 
 _sbf_start = sbf_start
@@ -60,6 +61,13 @@ timebyte: .res 1
 noisebyte:.res 1                ; SN noise control, low 3 bits
 toneClo:  .res 1                ; current AY period of tone C (noise rate 3)
 toneChi:  .res 1
+; current channel state for the spectrum display, indexed by stream X
+vplo:     .res 17               ; AY period of tone 0-2 (X = 0,8,16)
+vphi:     .res 17
+vvol:     .res 25               ; SN attenuation of channels 0-3 (X = 0..24)
+vnlo:     .res 1                ; noise: white noise period, or periodic
+vnhi:     .res 1                ;   noise tone period
+vnwht:    .res 1                ; nonzero for white noise
 
         .segment "TONETAB"      ; page aligned
 toneLo: .res 256
@@ -295,6 +303,11 @@ sbf_start:
         sta noisebyte
         sta toneClo
         sta toneChi
+        lda #15                 ; display: all channels silent
+        sta vvol
+        sta vvol+8
+        sta vvol+16
+        sta vvol+24
 
         ; channel layout
         lda layout
@@ -492,9 +505,12 @@ dovols:
         lsr a
         lsr a
         tay
+        sta vvol-VOLSTR,x
         lda voltab,y
         jmp @vwrite
 @vend:
+        lda #15
+        sta vvol-VOLSTR,x
         lda voltab+15
 @vwrite:
         cpx #VOLSTR+3*8
@@ -550,6 +566,9 @@ dotone:
         lda #1
 @write:
         sta tmp
+        sta vplo,x
+        lda tmp+1
+        sta vphi,x
         txa
         lsr a
         lsr a
@@ -616,7 +635,12 @@ updnoise:
 @np31:  lda #31
         bne @wrnp
 @np1:   lda #1
-@wrnp:  ldy #6
+@wrnp:  sta vnlo
+        ldy #0
+        sty vnhi
+        iny
+        sty vnwht
+        ldy #6
         jsr mb_wr2
         lda mixwhite            ; noise on A
         ldy #7
@@ -652,7 +676,12 @@ updnoise:
         sta tmp
         lda #$0f
         sta tmp+1
-@wrper: lda tmp
+@wrper: lda tmp+1
+        sta vnhi
+        lda #0
+        sta vnwht
+        lda tmp
+        sta vnlo
         ldy #0
         jsr mb_wr2
         lda tmp+1

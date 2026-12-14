@@ -404,7 +404,7 @@ str200:     .byte "200"
 tifsig:     .byte 7,"TIFILES"
 msg_uslot:  .byte "UTHERNET II SLOT (1-7, RETURN=3)? ",0
 msg_nouth:  .byte "NO UTHERNET II FOUND IN THAT SLOT",13,0
-msg_title:  .byte "INTERNET JUKEBOX - SPACE=NEXT, ESC=MENU",13,0
+msg_title:  .byte "VGMCOMP2 JUKEBOX - SPACE=NEXT, ESC=MENU",13,0
 msg_play:   .byte 13,"PLAYING",13,0
 msg_err:    .byte "NETWORK ERROR $",0
 

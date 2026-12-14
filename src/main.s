@@ -10,6 +10,7 @@
         .import sbf_start, sbf_loop, songnum, layout
         .import mb_setslot, mb_detect, mb_init, mb_mute, mb_wait, mb_has2
         .import jukebox
+        .import spec_clear, spec_frame
         .import __ZEROPAGE_RUN__, __ZEROPAGE_SIZE__
 
 DOSWARM = $03D0
@@ -49,6 +50,9 @@ start:
         lda #$80                ; a prompt character DOS won't react to
         sta PROMPT
         jsr HOME
+        lda #12                 ; text above, spectrum display below
+        sta WNDBTM
+        jsr spec_clear
         print msg_title
 
 ; --- slot ---
@@ -162,12 +166,14 @@ playsong:
         lda #0
         sta songnum
         sta stopkey
+        jsr spec_clear
         lda #<SONGBUF
         ldx #>SONGBUF
         jsr sbf_start
 @frame: jsr mb_wait
         jsr sbf_loop
         beq @end
+        jsr spec_frame
         lda KBD
         bpl @frame
         sta KBDSTRB
@@ -177,6 +183,7 @@ playsong:
         bne @frame
 :       sta stopkey
 @end:   jsr mb_mute
+        jsr spec_clear
         jsr zprestore
         plp
         lda stopkey
@@ -185,6 +192,8 @@ playsong:
 quit:
         lda #$dd                ; restore the Applesoft prompt
         sta PROMPT
+        lda #24                 ; and the full screen text window
+        sta WNDBTM
         jmp DOSWARM
 
 ; --- zero page save/restore around playback ---

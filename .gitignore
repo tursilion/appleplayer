@@ -2,3 +2,4 @@ tools/ac*
 build/*
 ref/reflog
 /vgmplay.dsk
+*.o

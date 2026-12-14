@@ -170,3 +170,15 @@ Song data is at most 23.5K (`$2000-$7DFF`). Network code is estimated at
 - Error codes shown as `NETWORK ERROR $xx`: 01 Esc, 02 timeout, 03 connect
   failed, 10 HTTP status not 200, 11 not TIFILES, 12 closed early,
   13 song too big, 14 last file but no song data.
+
+## Spectrum display (2026-12-13)
+
+- `src/spectro.s`: 40x12 text spectrum on rows 12-23 during playback; the
+  text window (`WNDBTM`) is limited to rows 0-11 so prompts scroll above it.
+- The player records per-channel AY period, SN attenuation and noise state
+  (`vplo/vphi/vvol/vnlo/vnhi/vnwht`); chip writes are unchanged (`make test`).
+- Column = log of AY period (`coltab`, 62 Hz-5.3 kHz); height from volume,
+  3 steps per row ('.' ':' partial, '#' '*' '+' full), falls 1 step/frame.
+  Tones spread over 5 columns, white noise is a flat 5-column band.
+- Worst-case cost ~6K cycles/frame (all 40 columns redrawn), only changed
+  columns are drawn. Checked by dumping the screen under sim65.

@@ -2,7 +2,7 @@
 
 DOSBIN  = ./tools/DOS3.3.bin
 SONGS   = CONTRA=contra_gb.vgz.sbf
-SRCS    = src/main.s src/player.s src/mb.s src/net.s src/netcfg.s src/jukebox.s
+SRCS    = src/main.s src/player.s src/mb.s src/net.s src/netcfg.s src/jukebox.s src/spectro.s
 
 all: vgmplay.dsk
 

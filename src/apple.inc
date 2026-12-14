@@ -3,6 +3,7 @@
 SONGBUF = $3800                 ; song load address (23.5K up to DOS)
 SONGMAX = $9600 - SONGBUF       ; DOS 3.3 starts at $9600
 
+WNDBTM  = $23                   ; text window bottom + 1
 PROMPT  = $33                   ; GETLN prompt character
 INBUF   = $0200
 KBD     = $C000
